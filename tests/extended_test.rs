@@ -184,7 +184,7 @@ fn test_delete_is_retried() {
 
 #[test]
 fn test_error_message_contains_attempt_count() {
-    let (url, counter) = start_mock_capture(vec![(500, None)], Duration::ZERO);
+    let (url, counter, _) = start_mock_capture(vec![(500, None)], Duration::ZERO);
     let client = Client::builder()
         .retry(2, Duration::from_millis(10))
         .timeout(Duration::from_secs(5))
