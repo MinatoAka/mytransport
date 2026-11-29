@@ -150,7 +150,7 @@ pub struct Client {
 }
 
 fn is_no_retry_method(method: &Method) -> bool {
-    matches!(*method, Method::POST | Method::PUT | Method::PATCH)
+    *method == Method::POST || *method == Method::PUT || *method == Method::PATCH
 }
 
 impl Client {
