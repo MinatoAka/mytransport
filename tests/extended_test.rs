@@ -161,7 +161,9 @@ fn test_retry_after_http_date_respected() {
         .timeout(Duration::from_secs(5))
         .build();
     let start = Instant::now();
-    let resp = client.get(&url).expect("harus sukses setelah Retry-After date");
+    let resp = client
+        .get(&url)
+        .expect("harus sukses setelah Retry-After date");
     assert_eq!(resp.status().as_u16(), 200);
     assert_eq!(counter.load(Ordering::SeqCst), 2);
     assert!(start.elapsed() >= Duration::from_millis(900));
@@ -169,8 +171,7 @@ fn test_retry_after_http_date_respected() {
 
 #[test]
 fn test_delete_is_retried() {
-    let (url, counter, _) =
-        start_mock_capture(vec![(500, None), (200, None)], Duration::ZERO);
+    let (url, counter, _) = start_mock_capture(vec![(500, None), (200, None)], Duration::ZERO);
     let client = Client::builder()
         .retry(3, Duration::from_millis(10))
         .timeout(Duration::from_secs(5))
@@ -188,7 +189,9 @@ fn test_error_message_contains_attempt_count() {
         .retry(2, Duration::from_millis(10))
         .timeout(Duration::from_secs(5))
         .build();
-    let err = client.get(&url).expect_err("harus error setelah retry habis");
+    let err = client
+        .get(&url)
+        .expect_err("harus error setelah retry habis");
     let msg = err.to_string();
     assert!(msg.contains("3 attempt"), "pesan error: {msg}");
     assert_eq!(counter.load(Ordering::SeqCst), 3);
@@ -196,8 +199,7 @@ fn test_error_message_contains_attempt_count() {
 
 #[test]
 fn test_timeout_returns_error() {
-    let (url, _, _) =
-        start_mock_capture(vec![(200, None)], Duration::from_secs(2));
+    let (url, _, _) = start_mock_capture(vec![(200, None)], Duration::from_secs(2));
     let client = Client::builder()
         .retry(0, Duration::from_millis(10))
         .timeout(Duration::from_millis(500))
