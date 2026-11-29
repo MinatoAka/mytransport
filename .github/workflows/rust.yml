@@ -17,13 +17,13 @@ jobs:
         with:
           components: clippy, rustfmt
 
-      - name: Cache cargo
+      - name: cache cargo
         uses: Swatinem/rust-cache@v2
 
-      - name: Cek format
+      - name: check format
         run: cargo fmt --all -- --check
 
-      - name: Cek clippy
+      - name: check clippy
         run: cargo clippy --all-targets -- -D warnings
 
       - name: run test
