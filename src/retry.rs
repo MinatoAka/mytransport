@@ -1,4 +1,4 @@
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const MAX_RETRY_WAIT: Duration = Duration::from_secs(60);
 
@@ -25,9 +25,8 @@ pub fn parse_retry_after(v: &str) -> Duration {
     Duration::ZERO
 }
 
-// rand.Intn(2000), 0-2000ms.
+// Rand.Intn(2000), 0-2000ms.
 // Tanpa dependency rand, pakai nanos dari clock.
-// Random-nya sengaja di sini, bukan di lib inti.
 pub fn jitter_0_2000_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
