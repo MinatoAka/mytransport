@@ -25,7 +25,7 @@ pub fn parse_retry_after(v: &str) -> Duration {
     Duration::ZERO
 }
 
-// Sama kayak Go: rand.Intn(2000), 0-2000ms.
+// rand.Intn(2000), 0-2000ms.
 // Tanpa dependency rand, pakai nanos dari clock.
 // Random-nya sengaja di sini, bukan di lib inti.
 pub fn jitter_0_2000_ms() -> u64 {
