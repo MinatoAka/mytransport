@@ -28,7 +28,10 @@ fn start_mock(responses: Vec<(u16, Option<String>)>) -> (String, Arc<AtomicUsize
             };
             let idx = counter_clone.fetch_add(1, Ordering::SeqCst);
             let (status, retry_after) = {
-                let r = responses.get(idx).cloned().unwrap_or_else(|| *responses.last().unwrap());
+                let r = responses
+                    .get(idx)
+                    .cloned()
+                    .unwrap_or_else(|| *responses.last().unwrap());
                 r
             };
 
@@ -60,7 +63,8 @@ fn start_mock(responses: Vec<(u16, Option<String>)>) -> (String, Arc<AtomicUsize
                 500 => "Internal Server Error",
                 _ => "OK",
             };
-            let mut resp = format!("HTTP/1.1 {status} {reason}\r\nContent-Length: 2\r\nConnection: close\r\n");
+            let mut resp =
+                format!("HTTP/1.1 {status} {reason}\r\nContent-Length: 2\r\nConnection: close\r\n");
             if let Some(ra) = retry_after {
                 resp.push_str(&format!("Retry-After: {ra}\r\n"));
             }
@@ -122,7 +126,9 @@ fn test_post_retried_when_retry_post_true() {
         .build();
 
     let req = Request::post(&url, b"{}".to_vec(), "application/json");
-    let resp = client.execute(req).expect("POST harus sukses di attempt ke-3");
+    let resp = client
+        .execute(req)
+        .expect("POST harus sukses di attempt ke-3");
     assert_eq!(resp.status().as_u16(), 200);
     assert_eq!(counter.load(Ordering::SeqCst), 3);
 }
@@ -148,7 +154,9 @@ fn test_get_not_retried_on_400() {
         .timeout(Duration::from_secs(5))
         .build();
 
-    let resp = client.get(&url).expect("400 harus return resp, bukan error");
+    let resp = client
+        .get(&url)
+        .expect("400 harus return resp, bukan error");
     assert_eq!(resp.status().as_u16(), 400);
     assert_eq!(counter.load(Ordering::SeqCst), 1);
 }
