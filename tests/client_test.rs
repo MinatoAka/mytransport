@@ -31,7 +31,7 @@ fn start_mock(responses: Vec<(u16, Option<String>)>) -> (String, Arc<AtomicUsize
                 let r = responses
                     .get(idx)
                     .cloned()
-                    .unwrap_or_else(|| *responses.last().unwrap());
+                    .unwrap_or_else(|| responses.last().cloned().unwrap());
                 r
             };
 
@@ -221,7 +221,7 @@ fn test_parse_retry_after() {
 
     // Format HTTP-date
     let future = SystemTime::now() + Duration::from_secs(5);
-    let date_str = httpdate::format_http_date(future);
+    let date_str = httpdate::fmt_http_date(future);
     let parsed = parse_retry_after(&date_str);
     assert!(parsed >= Duration::from_secs(4));
     assert!(parsed <= Duration::from_secs(6));
