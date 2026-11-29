@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 pub const MAX_RETRY_WAIT: Duration = Duration::from_secs(60);
 
@@ -25,8 +25,7 @@ pub fn parse_retry_after(v: &str) -> Duration {
     Duration::ZERO
 }
 
-// Rand.Intn(2000), 0-2000ms.
-// Tanpa dependency rand, pakai nanos dari clock.
+// Generate a deterministic-looking jitter between 0-2000ms without external dependencies.
 pub fn jitter_0_2000_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -39,8 +38,11 @@ pub fn sleep_with_deadline(d: Duration, deadline: Instant) -> bool {
     if now >= deadline {
         return false;
     }
-    let remaining = deadline - now;
+
+    let remaining = deadline.saturating_duration_since(now);
     let to_sleep = d.min(remaining);
+
     std::thread::sleep(to_sleep);
-    Instant::now() < deadline || to_sleep < d
+
+    Instant::now() < deadline
 }
