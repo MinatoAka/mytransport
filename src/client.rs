@@ -38,6 +38,32 @@ impl Request {
             body: Some(body),
         }
     }
+
+    pub fn put(url: &str, body: Vec<u8>, content_type: &str) -> Self {
+        let mut headers = HeaderMap::new();
+        if let Ok(v) = HeaderValue::from_str(content_type) {
+            headers.insert("Content-Type", v);
+        }
+        Self {
+            method: Method::PUT,
+            url: url.to_string(),
+            headers,
+            body: Some(body),
+        }
+    }
+
+    pub fn patch(url: &str, body: Vec<u8>, content_type: &str) -> Self {
+        let mut headers = HeaderMap::new();
+        if let Ok(v) = HeaderValue::from_str(content_type) {
+            headers.insert("Content-Type", v);
+        }
+        Self {
+            method: Method::PATCH,
+            url: url.to_string(),
+            headers,
+            body: Some(body),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
