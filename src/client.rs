@@ -150,7 +150,6 @@ pub struct Client {
 }
 
 fn is_no_retry_method(method: &Method) -> bool {
-    // 3 method ini tidak aman diulang, bisa double order
     matches!(method, Method::POST | Method::PUT | Method::PATCH)
 }
 
