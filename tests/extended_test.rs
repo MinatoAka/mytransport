@@ -152,7 +152,7 @@ fn test_post_body_replayed_on_retry() {
 
 #[test]
 fn test_retry_after_http_date_respected() {
-    let future = SystemTime::now() + Duration::from_secs(1);
+    let future = SystemTime::now() + Duration::from_secs(2);
     let date_str = httpdate::fmt_http_date(future);
     let (url, counter, _) =
         start_mock_capture(vec![(500, Some(date_str)), (200, None)], Duration::ZERO);
