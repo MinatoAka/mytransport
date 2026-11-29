@@ -28,9 +28,3 @@ impl From<reqwest::Error> for Error {
         Error::Reqwest(e)
     }
 }
-
-impl From<url::ParseError> for Error {
-    fn from(e: url::ParseError) -> Self {
-        Error::InvalidUrl(e.to_string())
-    }
-}
