@@ -64,6 +64,15 @@ impl Request {
             body: Some(body),
         }
     }
+
+    pub fn delete(url: &str) -> Self {
+        Self {
+            method: Method::DELETE,
+            url: url.to_string(),
+            headers: HeaderMap::new(),
+            body: None,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
