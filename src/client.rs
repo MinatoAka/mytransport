@@ -80,6 +80,8 @@ impl ClientBuilder {
         self.base_wait = base_wait;
         self
     }
+    // Kalau true, POST, PUT, PATCH jadi ikut di-retry.
+    // Kalau false, 3 method itu cuma jalan 1 kali.
     pub fn retry_post(mut self, enable: bool) -> Self {
         self.retry_post = enable;
         self
@@ -121,6 +123,11 @@ pub struct Client {
     limiter: Option<Arc<RateLimiter>>,
 }
 
+fn is_no_retry_method(method: &Method) -> bool {
+    // 3 method ini tidak aman diulang, bisa double order
+    matches!(method, Method::POST | Method::PUT | Method::PATCH)
+}
+
 impl Client {
     pub fn new() -> Self {
         ClientBuilder::new().build()
@@ -136,15 +143,16 @@ impl Client {
     pub fn execute(&self, req: Request) -> Result<reqwest::blocking::Response, Error> {
         let deadline = Instant::now() + self.config.timeout;
 
-        // Rate limit sekali per call, sebelum retry
         if let Some(l) = &self.limiter {
             if !l.wait_with_deadline(deadline) {
                 return Err(Error::Timeout);
             }
         }
 
-        let is_post = req.method == Method::POST;
-        let max_attempts = if is_post && !self.config.retry_post {
+        // Ini bagian yang diubah:
+        // Kalau method-nya POST / PUT / PATCH dan retry_post masih false,
+        // max_attempts jadi 0, artinya cuma 1 kali jalan, tidak retry.
+        let max_attempts = if is_no_retry_method(&req.method) && !self.config.retry_post {
             0
         } else {
             self.config.max_retries
@@ -162,7 +170,6 @@ impl Client {
             let remaining = deadline - now;
             attempts += 1;
 
-            // Build client per attempt biar timeout total beneran kepotong,
             let http = reqwest::blocking::Client::builder()
                 .timeout(remaining)
                 .build()?;
@@ -171,7 +178,6 @@ impl Client {
             for (k, v) in req.headers.iter() {
                 rb = rb.header(k, v);
             }
-            // UA: cuma set kalau masih kosong, sama kayak uaTransport
             if !req.headers.contains_key(USER_AGENT) {
                 rb = rb.header(USER_AGENT, self.config.user_agent.clone());
             }
@@ -185,7 +191,6 @@ impl Client {
                     if !should_retry(code) {
                         return Ok(resp);
                     }
-                    // Retryable: ambil Retry-After, drain body, catat error
                     let retry_after = resp
                         .headers()
                         .get(RETRY_AFTER)
@@ -199,7 +204,6 @@ impl Client {
                         break;
                     }
                     let delay = if retry_after > Duration::ZERO {
-                        // Retry-After dipakai, wait tidak dinaikkan
                         retry_after
                     } else {
                         let jitter = Duration::from_millis(jitter_0_2000_ms());
@@ -220,7 +224,6 @@ impl Client {
                     if attempt == max_attempts {
                         break;
                     }
-                    // Network error: selalu retry
                     let jitter = Duration::from_millis(jitter_0_2000_ms());
                     let delay = (wait + jitter).min(MAX_RETRY_WAIT);
                     wait *= 2;
